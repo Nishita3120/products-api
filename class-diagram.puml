@@ -1,0 +1,104 @@
+@startuml
+title Products API - Class Diagram
+
+abstract class Product {
+  - id : Long
+  - name : String
+  - price : double
+  + setPrice(price : double) : void
+  + {abstract} getSummary() : String
+}
+
+interface Discountable <<interface>> {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+class DigitalProduct {
+  - downloadUrl : String
+  - fileSizeMB : double
+  - discountRate : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+class PhysicalProduct {
+  - weightKg : double
+  - dimensions : String
+  - discountedPrice : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+
+class ProductController <<RestController>> {
+  - productService : ProductService
+  + getAllProducts() : List<Product>
+  + getProductById(id : Long) : Product
+  + addProduct(product : DigitalProduct) : Product
+  + deleteProduct(id : Long) : void
+  + search(name : String) : List<Product>
+  + getSummaries() : List<String>
+}
+
+class ProductService <<Service>> {
+  - repository : ProductRepository
+  + getAllProducts() : List<Product>
+  + getProductById(id : Long) : Product
+  + addProduct(product : Product) : Product
+  + deleteProduct(id : Long) : void
+  + findByName(name : String) : List<Product>
+  + getAllSummaries() : List<String>
+}
+
+interface ProductRepository <<interface>> {
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
+}
+
+class InMemoryProductRepository <<Repository>> {
+  - store : Map<Long, Product>
+  - nextId : Long
+}
+
+class GlobalExceptionHandler <<ControllerAdvice>> {
+  + handleNotFound(ex : ProductNotFoundException) : ResponseEntity<ErrorResponse>
+}
+
+class ProductNotFoundException {
+  + ProductNotFoundException(id : Long)
+}
+
+class ErrorResponse {
+  - message : String
+  - status : int
+  - timestamp : LocalDateTime
+}
+
+class RuntimeException
+
+' extends: solid line, hollow triangle
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+RuntimeException <|-- ProductNotFoundException
+
+' implements: dashed line, hollow triangle
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+ProductRepository <|.. InMemoryProductRepository
+
+' has a field of that type: solid line, open arrow
+ProductController --> ProductService
+ProductService --> ProductRepository
+InMemoryProductRepository --> "*" Product : stores
+
+' uses it without a field: dashed line, open arrow
+ProductService ..> ProductNotFoundException : throws
+GlobalExceptionHandler ..> ProductNotFoundException : handles
+GlobalExceptionHandler ..> ErrorResponse : creates
+
+note "Other getters and setters are omitted" as N1
+@enduml
