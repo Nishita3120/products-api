@@ -1,11 +1,10 @@
 package uk.ac.westminster.products_api;
 
-// A PhysicalProduct IS-A Product because ...
-// A ShoppingCart is NOT a Product because ...
-public class PhysicalProduct extends Product {
+public class PhysicalProduct extends Product implements Discountable {
 
     private double weightKg;
     private String dimensions;
+    private double discountedPrice;
 
     public PhysicalProduct() {
     }
@@ -23,5 +22,22 @@ public class PhysicalProduct extends Product {
 
     public String getDimensions() {
         return dimensions;
+    }
+
+    @Override
+    public String getSummary() {
+        return "Physical: " + getName() + " | Weight: " + weightKg + " kg";
+    }
+
+    // Shipping still costs money, so the discount is capped at 20%
+    @Override
+    public void applyDiscount(double rate) {
+        double capped = Math.min(rate, 0.20);
+        discountedPrice = getPrice() * (1 - capped);
+    }
+
+    @Override
+    public double getDiscountedPrice() {
+        return discountedPrice;
     }
 }
