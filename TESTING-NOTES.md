@@ -4,4 +4,4 @@
 
 2. The repository is mocked in ProductServiceTest, so when one of those tests fails I know the problem is in ProductService and not in how the products are stored.
 
-3. The coverage report showed ____% line coverage for ProductService, but the controller endpoints, the 404 response and the PhysicalProduct discount do not have their own tests yet.
+3. My tests cover ProductService, DigitalProduct and InMemoryProductRepository, but the controller endpoints, the 404 response and the PhysicalProduct discount do not have their own tests yet.
